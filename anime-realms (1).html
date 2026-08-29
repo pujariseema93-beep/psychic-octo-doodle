@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Realms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-void:#120c1e;
+  --bg-panel:#1e1730;
+  --bg-panel-2:#271f3d;
+  --accent-magenta:#ff4d8d;
+  --accent-cyan:#43e8ff;
+  --accent-gold:#ffcb57;
+  --accent-violet:#a97bff;
+  --text-main:#f1ecff;
+  --text-dim:#9d8fc2;
+  --border-glow: rgba(169,123,255,.35);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse at 20% -10%, #3a2260 0%, transparent 55%),
+    radial-gradient(ellipse at 100% 0%, #1a3a4a 0%, transparent 45%),
+    var(--bg-void);
+  color:var(--text-main);
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+.mono{font-family:'JetBrains Mono',monospace;}
+.display{font-family:'Bungee',cursive;letter-spacing:.5px;}
+::selection{background:var(--accent-magenta);color:#fff;}
+button{font-family:'Nunito',sans-serif;cursor:pointer;border:none;}
+input,select,textarea{font-family:'Nunito',sans-serif;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--accent-violet);border-radius:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ---------- App shell ---------- */
+#app{min-height:100vh;display:flex;flex-direction:column;}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 22px;
+  background:rgba(20,14,32,.7);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border-glow);
+  position:sticky;top:0;z-index:50;
+}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;}
+.brand .logo{
+  font-size:22px;
+  background:linear-gradient(135deg,var(--accent-magenta),var(--accent-violet),var(--accent-cyan));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.who{display:flex;align-items:center;gap:10px;font-size:14px;}
+.orb{
+  width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+  box-shadow:0 0 0 2px rgba(255,255,255,.08), 0 0 18px 2px var(--glow,var(--accent-violet));
+  animation:pulse 3s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.08),0 0 12px 1px var(--glow,var(--accent-violet));}50%{box-shadow:0 0 0 2px rgba(255,255,255,.14),0 0 24px 6px var(--glow,var(--accent-violet));}}
+.home-btn{
+  background:var(--bg-panel-2);color:var(--text-dim);
+  padding:8px 14px;border-radius:10px;font-size:13px;font-weight:700;
+  border:1px solid var(--border-glow);
+}
+.home-btn:hover{color:var(--text-main);border-color:var(--accent-cyan);}
+
+main{flex:1;padding:24px;max-width:1100px;margin:0 auto;width:100%;}
+
+/* ---------- Onboarding ---------- */
+.onboard-wrap{
+  min-height:80vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:26px;
+  text-align:center;
+}
+.onboard-title{font-size:42px;line-height:1.15;
+  background:linear-gradient(135deg,var(--accent-magenta),var(--accent-gold),var(--accent-cyan));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.onboard-sub{color:var(--text-dim);max-width:440px;font-size:15px;}
+.onboard-card{
+  background:var(--bg-panel);border:1px solid var(--border-glow);border-radius:18px;
+  padding:28px;width:100%;max-width:400px;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);
+}
+.onboard-card label{display:block;font-size:12px;color:var(--text-dim);margin:14px 0 6px;text-transform:uppercase;letter-spacing:1px;font-weight:700;}
+.onboard-card input[type=text]{
+  width:100%;padding:12px 14px;border-radius:10px;background:var(--bg-void);
+  border:1px solid var(--border-glow);color:var(--text-main);font-size:15px;
+}
+.avatar-grid{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+.avatar-choice{
+  width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:var(--bg-void);font-size:20px;border:2px solid transparent;
+}
+.avatar-choice.sel{border-color:var(--accent-cyan);}
+.color-grid{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.color-choice{width:28px;height:28px;border-radius:50%;border:2px solid transparent;}
+.color-choice.sel{border-color:#fff;transform:scale(1.15);}
+.cta{
+  margin-top:20px;width:100%;padding:14px;border-radius:12px;font-weight:800;font-size:15px;
+  background:linear-gradient(135deg,var(--accent-magenta),var(--accent-violet));color:#fff;
+  box-shadow:0 6px 20px -4px rgba(255,77,141,.5);
+}
+.cta:hover{filter:brightness(1.1);}
+.cta:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ---------- Hub ---------- */
+.hub-greet{margin-bottom:22px;}
+.hub-greet h1{font-size:26px;margin:0 0 4px;}
+.hub-greet p{color:var(--text-dim);margin:0;font-size:14px;}
+.portals{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+@media(max-width:680px){.portals{grid-template-columns:1fr;}}
+.portal{
+  position:relative;padding:26px 22px;border-radius:20px;text-align:left;
+  background:var(--bg-panel);border:1px solid var(--border-glow);overflow:hidden;
+  clip-path:polygon(0 0,100% 0,100% 100%,18px 100%,0 calc(100% - 18px));
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.portal:hover{transform:translateY(-3px);}
+.portal::before{
+  content:'';position:absolute;inset:0;opacity:.16;
+  background:radial-gradient(circle at 85% 15%,var(--pc),transparent 60%);
+}
+.portal .icon{font-size:34px;display:block;margin-bottom:10px;}
+.portal h3{margin:0 0 6px;font-size:19px;position:relative;}
+.portal p{margin:0;color:var(--text-dim);font-size:13px;position:relative;}
+.portal .tag{
+  position:absolute;top:16px;right:18px;font-size:10px;font-weight:800;letter-spacing:1px;
+  padding:4px 8px;border-radius:20px;background:rgba(255,255,255,.06);color:var(--pc);
+}
+.pvp{--pc:var(--accent-magenta);} .pvp:hover{box-shadow:0 0 0 1px var(--accent-magenta),0 10px 30px -8px rgba(255,77,141,.5);}
+.build{--pc:var(--accent-gold);} .build:hover{box-shadow:0 0 0 1px var(--accent-gold),0 10px 30px -8px rgba(255,203,87,.5);}
+.calm{--pc:var(--accent-cyan);} .calm:hover{box-shadow:0 0 0 1px var(--accent-cyan),0 10px 30px -8px rgba(67,232,255,.5);}
+.social{--pc:var(--accent-violet);} .social:hover{box-shadow:0 0 0 1px var(--accent-violet),0 10px 30px -8px rgba(169,123,255,.5);}
+
+.stat-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.stat-chip{
+  background:var(--bg-panel-2);border:1px solid var(--border-glow);border-radius:10px;
+  padding:8px 12px;font-size:12px;color:var(--text-dim);
+}
+.stat-chip b{color:var(--text-main);}
+
+/* ---------- Section header ---------- */
+.sect-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.sect-head h2{font-size:24px;margin:0;display:flex;align-items:center;gap:10px;}
+.subtabs{display:flex;gap:8px;flex-wrap:wrap;}
+.subtab{
+  padding:8px 14px;border-radius:10px;background:var(--bg-panel-2);color:var(--text-dim);
+  font-size:13px;font-weight:700;border:1px solid transparent;
+}
+.subtab.active{color:var(--text-main);border-color:var(--accent-cyan);background:rgba(67,232,255,.08);}
+
+.panel{background:var(--bg-panel);border:1px solid var(--border-glow);border-radius:16px;padding:20px;margin-bottom:16px;}
+.hint{color:var(--text-dim);font-size:13px;line-height:1.5;}
+.btn{padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;background:var(--bg-panel-2);color:var(--text-main);border:1px solid var(--border-glow);}
+.btn:hover{border-color:var(--accent-cyan);}
+.btn.primary{background:linear-gradient(135deg,var(--accent-magenta),var(--accent-violet));border:none;}
+.btn.primary:hover{filter:brightness(1.1);}
+.btn.gold{background:linear-gradient(135deg,var(--accent-gold),#ff9d4d);border:none;color:#2a1a00;}
+.btn.cyan{background:linear-gradient(135deg,var(--accent-cyan),#4d7dff);border:none;color:#001a2a;}
+.btn:disabled{opacity:.35;cursor:not-allowed;}
+.btn.small{padding:6px 10px;font-size:12px;}
+
+/* ---------- PvP ---------- */
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+.char-card{
+  background:var(--bg-panel-2);border-radius:14px;padding:14px;text-align:center;
+  border:2px solid var(--border-glow);position:relative;overflow:hidden;
+}
+.char-card.picked{border-color:var(--accent-magenta);background:rgba(255,77,141,.08);}
+.char-card .cav{font-size:34px;position:relative;z-index:1;}
+.char-aura{position:absolute;top:-30%;left:50%;transform:translateX(-50%);width:90px;height:90px;border-radius:50%;filter:blur(18px);opacity:.5;z-index:0;}
+.char-card h4{margin:6px 0 2px;font-size:14px;}
+.char-card .elem{font-size:11px;color:var(--text-dim);margin-bottom:6px;}
+.char-card .bars{text-align:left;font-size:10px;color:var(--text-dim);}
+.bar-bg{background:#000a;border-radius:4px;height:5px;margin:2px 0 6px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;}
+.team-slots{display:flex;gap:10px;margin:14px 0;}
+.team-slot{
+  flex:1;aspect-ratio:1;border-radius:14px;border:2px dashed var(--border-glow);
+  display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--text-dim);
+  background:var(--bg-panel-2);
+}
+.team-slot.filled{border-style:solid;border-color:var(--accent-magenta);}
+
+.leader-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg-panel-2);border-radius:10px;margin-bottom:8px;}
+.leader-row .lname{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;}
+.leader-row .lstats{font-size:12px;color:var(--text-dim);}
+
+.battle-arena{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:680px){.battle-arena{grid-template-columns:1fr;}}
+.fighter-col h4{margin:0 0 8px;font-size:14px;text-align:center;}
+.hp-wrap{background:var(--bg-panel-2);border-radius:10px;padding:10px;margin-bottom:8px;}
+.hp-name{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}
+.hp-bar-bg{background:#000a;border-radius:6px;height:10px;overflow:hidden;}
+.hp-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent-cyan),var(--accent-magenta));transition:width .4s;}
+.stance-row{display:flex;gap:8px;margin-top:12px;}
+.log-box{
+  background:var(--bg-void);border-radius:10px;padding:12px;height:150px;overflow-y:auto;
+  font-size:12px;color:var(--text-dim);margin-top:12px;
+}
+.log-box div{margin-bottom:4px;}
+
+/* ---------- Building ---------- */
+.palette{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.pal-item{
+  width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;background:var(--bg-panel-2);border:2px solid transparent;
+}
+.pal-item.sel{border-color:var(--accent-gold);}
+.grid-build{
+  display:grid;gap:2px;background:var(--bg-void);padding:6px;border-radius:12px;
+  grid-template-columns:repeat(12,1fr);
+}
+.cell{aspect-ratio:1;background:var(--bg-panel-2);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.cell:hover{outline:1px solid var(--accent-gold);}
+
+/* ---------- Calm ---------- */
+.calm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;}
+.calm-tile{background:var(--bg-panel-2);border-radius:14px;padding:18px;text-align:center;border:1px solid var(--border-glow);}
+.calm-tile .ci{font-size:30px;}
+.garden-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.plot{
+  aspect-ratio:1;border-radius:14px;background:linear-gradient(180deg,#2a2140,#1b1428);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+  border:1px solid var(--border-glow);font-size:26px;
+}
+.plot small{font-size:10px;color:var(--text-dim);}
+.pet-box{display:flex;gap:20px;align-items:center;flex-wrap:wrap;}
+.pet-portrait{font-size:70px;background:var(--bg-panel-2);border-radius:20px;padding:20px;}
+.pet-stats{flex:1;min-width:200px;}
+.pstat{margin-bottom:10px;}
+.pstat .plabel{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;}
+.pstat .pbar-bg{background:#000a;border-radius:6px;height:8px;overflow:hidden;}
+.pstat .pbar-fill{height:100%;border-radius:6px;}
+.scene-box{
+  background:linear-gradient(160deg,#2a1f45,#161022);border-radius:16px;padding:34px;text-align:center;min-height:220px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+}
+.scene-emoji{font-size:52px;}
+.scene-text{color:var(--text-dim);max-width:420px;font-size:14px;line-height:1.6;}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border-glow);}
+.dot.on{background:var(--accent-cyan);}
+.vibe-canvas-wrap{position:relative;height:340px;border-radius:16px;overflow:hidden;background:#0b0716;background-size:cover;background-position:center;}
+#vibeCanvas{width:100%;height:100%;display:block;}
+#vibeVideo{width:100%;height:100%;display:block;object-fit:cover;}
+.vibe-controls{position:absolute;bottom:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:rgba(10,6,20,.55);backdrop-filter:blur(6px);padding:10px 14px;border-radius:12px;flex-wrap:wrap;}
+.media-panel{margin-top:16px;}
+.media-add-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.media-add-row select, .media-add-row input[type=text]{
+  padding:9px 12px;border-radius:10px;background:var(--bg-void);border:1px solid var(--border-glow);color:var(--text-main);font-size:13px;
+}
+.media-add-row input[type=text]{flex:1;min-width:160px;}
+.upload-label{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;
+  background:var(--bg-panel-2);border:1px solid var(--border-glow);font-size:13px;font-weight:700;cursor:pointer;
+}
+.upload-label:hover{border-color:var(--accent-cyan);}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px;}
+.media-card{background:var(--bg-panel-2);border-radius:12px;padding:12px;border:1px solid var(--border-glow);position:relative;}
+.media-card.active-bg{border-color:var(--accent-gold);}
+.media-card.playing{border-color:var(--accent-cyan);}
+.media-card .mtop{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.media-card .micon{font-size:20px;}
+.media-card .mname{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.media-card .mrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;}
+.media-card .session-tag{font-size:9px;color:var(--accent-gold);background:rgba(255,203,87,.12);padding:2px 6px;border-radius:6px;}
+.vol-slider{width:70px;accent-color:var(--accent-cyan);}
+.mthumb{width:100%;height:70px;border-radius:8px;object-fit:cover;margin-bottom:8px;background:var(--bg-void);}
+
+/* ---------- Social ---------- */
+.friend-add{display:flex;gap:8px;margin-bottom:14px;}
+.friend-add input{flex:1;padding:10px 12px;border-radius:10px;background:var(--bg-void);border:1px solid var(--border-glow);color:var(--text-main);}
+.friend-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg-panel-2);border-radius:10px;margin-bottom:8px;}
+.world-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.world-card{background:var(--bg-panel-2);border-radius:14px;padding:14px;}
+.world-card .wtop{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.chat-wrap{display:flex;gap:14px;}
+@media(max-width:680px){.chat-wrap{flex-direction:column;}}
+.chat-list{width:200px;flex-shrink:0;}
+@media(max-width:680px){.chat-list{width:100%;}}
+.chat-item{padding:10px 12px;border-radius:10px;background:var(--bg-panel-2);margin-bottom:6px;font-size:13px;font-weight:700;}
+.chat-item.active{background:rgba(169,123,255,.18);border:1px solid var(--accent-violet);}
+.chat-main{flex:1;display:flex;flex-direction:column;background:var(--bg-panel-2);border-radius:14px;padding:12px;min-height:340px;}
+.chat-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px;max-height:320px;}
+.msg{max-width:75%;padding:8px 12px;border-radius:12px;font-size:13px;}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent-magenta),var(--accent-violet));color:#fff;}
+.msg.them{align-self:flex-start;background:var(--bg-void);border:1px solid var(--border-glow);}
+.msg .mfrom{font-size:10px;opacity:.7;margin-bottom:2px;}
+.chat-input-row{display:flex;gap:8px;margin-top:10px;}
+.chat-input-row input{flex:1;padding:10px 12px;border-radius:10px;background:var(--bg-void);border:1px solid var(--border-glow);color:var(--text-main);}
+.empty{text-align:center;padding:30px;color:var(--text-dim);font-size:13px;}
+.small-note{font-size:11px;color:var(--text-dim);margin-top:10px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ================= STORAGE HELPERS ================= */
+async function sGet(key, shared=false){
+  try{ const r = await window.storage.get(key, shared); return r ? JSON.parse(r.value) : null; }
+  catch(e){ return null; }
+}
+async function sSet(key, value, shared=false){
+  try{ await window.storage.set(key, JSON.stringify(value), shared); return true; }
+  catch(e){ console.error('storage set failed', e); return false; }
+}
+async function sList(prefix, shared=false){
+  try{ const r = await window.storage.list(prefix, shared); return r ? r.keys : []; }
+  catch(e){ return []; }
+}
+function sanitize(s){ return (s||'').replace(/[<>"'`]/g,'').trim(); }
+
+/* ================= GAME DATA ================= */
+const AVATARS = ['🦊','🐉','🐺','🦄','🐯','🦁','🐸','🐰','🦉','🐲','🧑‍🚀','🥷','🐱','🐨','🦋','🐬','🦅','🐢','🌸','⚡'];
+const COLORS = ['#ff4d8d','#43e8ff','#ffcb57','#a97bff','#57ff9d','#ff8a4d','#ff6b9d','#4dd0ff'];
+
+const ROSTER = [
+  {id:'kaen', name:'Kaen', title:'Blaze Fang', elem:'Fire', av:'🔥', hp:100, atk:80, spd:70},
+  {id:'suisho', name:'Suisho', title:'Tide Empress', elem:'Water', av:'🌊', hp:110, atk:70, spd:65},
+  {id:'raiton', name:'Raiton', title:'Volt Reaper', elem:'Lightning', av:'⚡', hp:90, atk:90, spd:85},
+  {id:'midori', name:'Midori', title:'Verdant Sage', elem:'Nature', av:'🌿', hp:120, atk:60, spd:55},
+  {id:'yami', name:'Yami', title:'Night Wraith', elem:'Shadow', av:'🌑', hp:95, atk:85, spd:80},
+  {id:'hikari', name:'Hikari', title:'Dawn Herald', elem:'Light', av:'✨', hp:105, atk:75, spd:70},
+  {id:'kori', name:'Kori', title:'Frost Blade', elem:'Ice', av:'❄️', hp:100, atk:78, spd:72},
+  {id:'tsuchi', name:'Tsuchi', title:'Stone Titan', elem:'Earth', av:'🪨', hp:130, atk:65, spd:45},
+];
+function elemColor(e){
+  return {Fire:'#ff6b4d',Water:'#4dc8ff',Lightning:'#ffe14d',Nature:'#6bff8a',Shadow:'#b06bff',Light:'#fff3a0',Ice:'#a0e9ff',Earth:'#c99a5b'}[e]||'#fff';
+}
+function matchup(a,b){
+  const beats = {Fire:'Nature',Nature:'Earth',Earth:'Lightning',Lightning:'Water',Water:'Fire',Light:'Shadow',Shadow:'Light'};
+  if(beats[a]===b) return 1.3;
+  if(beats[b]===a) return 0.75;
+  if(a==='Ice'&&b==='Fire') return 0.8;
+  if(a==='Fire'&&b==='Ice') return 1.2;
+  if(a==='Ice'&&b==='Nature') return 1.2;
+  return 1.0;
+}
+function charById(id){ return ROSTER.find(c=>c.id===id); }
+
+const PALETTE = [
+  {id:'grass',ic:'🟩',cat:'Ground',tint:'rgba(87,255,157,.14)'},
+  {id:'path',ic:'🟨',cat:'Ground',tint:'rgba(255,203,87,.14)'},
+  {id:'water',ic:'🟦',cat:'Ground',tint:'rgba(77,200,255,.16)'},
+  {id:'sand',ic:'🟫',cat:'Ground',tint:'rgba(201,154,91,.16)'},
+  {id:'snow',ic:'⬜',cat:'Ground',tint:'rgba(255,255,255,.12)'},
+  {id:'tree',ic:'🌳',cat:'Nature',tint:'rgba(87,255,157,.14)'},
+  {id:'pine',ic:'🌲',cat:'Nature',tint:'rgba(87,255,157,.14)'},
+  {id:'flower',ic:'🌸',cat:'Nature',tint:'rgba(255,138,205,.16)'},
+  {id:'sakura',ic:'🌺',cat:'Nature',tint:'rgba(255,138,205,.16)'},
+  {id:'bamboo',ic:'🎋',cat:'Nature',tint:'rgba(87,255,157,.14)'},
+  {id:'mushroom',ic:'🍄',cat:'Nature',tint:'rgba(255,107,77,.14)'},
+  {id:'house',ic:'🏠',cat:'Structures',tint:'rgba(255,203,87,.16)'},
+  {id:'torii',ic:'⛩️',cat:'Structures',tint:'rgba(255,77,141,.14)'},
+  {id:'bridge',ic:'🌉',cat:'Structures',tint:'rgba(169,123,255,.14)'},
+  {id:'statue',ic:'🗿',cat:'Structures',tint:'rgba(157,143,194,.16)'},
+  {id:'tent',ic:'⛺',cat:'Structures',tint:'rgba(255,203,87,.14)'},
+  {id:'lantern',ic:'🏮',cat:'Decor',tint:'rgba(255,77,141,.16)'},
+  {id:'fence',ic:'🪵',cat:'Decor',tint:'rgba(201,154,91,.14)'},
+  {id:'rock',ic:'🪨',cat:'Decor',tint:'rgba(157,143,194,.14)'},
+  {id:'banner',ic:'🎏',cat:'Decor',tint:'rgba(67,232,255,.14)'},
+  {id:'campfire',ic:'🔥',cat:'Decor',tint:'rgba(255,107,77,.18)'},
+  {id:'cloud',ic:'☁️',cat:'Decor',tint:'rgba(255,255,255,.1)'},
+  {id:'moon',ic:'🌙',cat:'Decor',tint:'rgba(169,123,255,.16)'},
+  {id:'bench',ic:'🪑',cat:'Decor',tint:'rgba(201,154,91,.14)'},
+];
+const PAL_CATS = ['Ground','Nature','Structures','Decor'];
+function palIcon(id){ const p=PALETTE.find(p=>p.id===id); return p?p.ic:''; }
+function palTint(id){ const p=PALETTE.find(p=>p.id===id); return p?p.tint:'transparent'; }
+const GRID_COLS=12, GRID_ROWS=8;
+
+const PET_SPECIES = [
+  {id:'kitsune', name:'Kitsune Cub', av:'🦊', c:'#ff8a4d'},
+  {id:'dragonling', name:'Dragonling', av:'🐉', c:'#57ff9d'},
+  {id:'moon-rabbit', name:'Moon Rabbit', av:'🐰', c:'#a97bff'},
+  {id:'spirit-owl', name:'Spirit Owl', av:'🦉', c:'#ffcb57'},
+  {id:'shadow-cat', name:'Shadow Cat', av:'🐱', c:'#9d8fc2'},
+  {id:'koi-spirit', name:'Koi Spirit', av:'🐬', c:'#43e8ff'},
+  {id:'baby-turtle', name:'Jade Tortoise', av:'🐢', c:'#57ff9d'},
+  {id:'ember-fox', name:'Ember Butterfly', av:'🦋', c:'#ff4d8d'},
+];
+
+const SCENES = [
+  {ic:'🌸', text:'You step off the train into a town wrapped in cherry blossoms. Petals drift like slow snow.'},
+  {ic:'⛩️', text:'A quiet shrine sits at the end of a stone path. Wind chimes hum a soft, uneven song.'},
+  {ic:'🏮', text:'Lanterns flicker awake as dusk settles. Somewhere nearby, a festival drum starts to beat.'},
+  {ic:'🌊', text:'You find a hidden cove where the tide writes and erases messages in the sand.'},
+  {ic:'🌌', text:'Night falls over the hills. The stars here feel closer, like they might be listening.'},
+  {ic:'🍃', text:'A fox watches you from the treeline, then disappears — leaving only a single feather behind.'},
+];
+
+/* ================= STATE ================= */
+let ME = null;          // profile
+let VIEW = 'loading';
+let SUB = '';
+let CACHE = {};          // scratch state for current view
+let audioCtx=null, oscA=null, oscB=null, gainNode=null, vibeRAF=null;
+let VIBE_AUDIO = {}; // media id -> HTMLAudioElement, kept alive across re-renders
+
+const root = document.getElementById('app');
+
+/* ================= BOOTSTRAP ================= */
+async function boot(){
+  ME = await sGet('profile', false);
+  if(!ME){ VIEW='onboard'; render(); }
+  else { VIEW='hub'; render(); }
+}
+boot();
+
+/* ================= RENDER ROUTER ================= */
+function render(){
+  if(VIEW==='onboard') return renderOnboard();
+  root.innerHTML = `
+    <div class="topbar">
+      <div class="brand" onclick="goHub()"><span class="logo display">アニメ REALMS</span></div>
+      <div class="who">
+        <div class="stat-chip mono" style="display:${ME?'block':'none'}">${ME?ME.username:''}</div>
+        <div class="orb" style="background:${ME?ME.color:'#333'};--glow:${ME?ME.color:'#333'}">${ME?ME.avatar:''}</div>
+        <button class="home-btn" onclick="goHub()">Hub</button>
+      </div>
+    </div>
+    <main id="main"></main>
+  `;
+  const main = document.getElementById('main');
+  if(VIEW==='hub') return renderHub(main);
+  if(VIEW==='pvp') return renderPvp(main);
+  if(VIEW==='build') return renderBuild(main);
+  if(VIEW==='calm') return renderCalm(main);
+  if(VIEW==='social') return renderSocial(main);
+}
+function goHub(){ VIEW='hub'; SUB=''; render(); }
+window.goHub = goHub;
+
+/* ================= ONBOARD ================= */
+function renderOnboard(){
+  CACHE.avatar = CACHE.avatar || AVATARS[0];
+  CACHE.color = CACHE.color || COLORS[0];
+  root.innerHTML = `
+    <div class="onboard-wrap">
+      <div>
+        <div class="onboard-title display">ANIME<br>REALMS</div>
+        <p class="onboard-sub">Battle, build, unwind, and hang out with friends — all in one world. Create your character to begin.</p>
+      </div>
+      <div class="onboard-card">
+        <label>Your name</label>
+        <input type="text" id="uname" placeholder="e.g. Yuki" maxlength="18">
+        <label>Choose an avatar</label>
+        <div class="avatar-grid" id="avGrid"></div>
+        <label>Choose an aura color</label>
+        <div class="color-grid" id="colGrid"></div>
+        <button class="cta" id="startBtn">Enter the Realm</button>
+        <div class="small-note" id="err"></div>
+      </div>
+    </div>
+  `;
+  const avGrid = document.getElementById('avGrid');
+  AVATARS.forEach(a=>{
+    const d=document.createElement('div');
+    d.className='avatar-choice'+(a===CACHE.avatar?' sel':'');
+    d.textContent=a;
+    d.onclick=()=>{CACHE.avatar=a;renderOnboard();};
+    avGrid.appendChild(d);
+  });
+  const colGrid = document.getElementById('colGrid');
+  COLORS.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='color-choice'+(c===CACHE.color?' sel':'');
+    d.style.background=c;
+    d.onclick=()=>{CACHE.color=c;renderOnboard();};
+    colGrid.appendChild(d);
+  });
+  document.getElementById('uname').oninput=(e)=>{CACHE.uname=e.target.value;};
+  if(CACHE.uname) document.getElementById('uname').value=CACHE.uname;
+  document.getElementById('startBtn').onclick = createProfile;
+}
+async function createProfile(){
+  const name = sanitize(CACHE.uname||'');
+  if(!name){ document.getElementById('err').textContent='Please enter a name.'; return; }
+  ME = { username:name, avatar:CACHE.avatar, color:CACHE.color, createdAt:Date.now() };
+  await sSet('profile', ME, false);
+  await sSet('world_profile:'+name, {username:name,avatar:ME.avatar,color:ME.color,wins:0,losses:0,updatedAt:Date.now()}, true);
+  CACHE = {};
+  VIEW='hub';
+  render();
+}
+
+/* ================= HUB ================= */
+async function renderHub(main){
+  const pvpStats = await sGet('pvp_stats:'+ME.username, true) || {wins:0,losses:0};
+  const friends = await sGet('friends', false) || [];
+  main.innerHTML = `
+    <div class="hub-greet">
+      <h1>Welcome back, ${ME.username} ${ME.avatar}</h1>
+      <p>Pick a realm to enter.</p>
+      <div class="stat-row">
+        <div class="stat-chip">⚔️ Record: <b>${pvpStats.wins||0}W - ${pvpStats.losses||0}L</b></div>
+        <div class="stat-chip">👥 Friends: <b>${friends.length}</b></div>
+      </div>
+    </div>
+    <div class="portals">
+      <div class="portal pvp" onclick="openMode('pvp')">
+        <span class="tag">PVP</span>
+        <span class="icon">⚔️</span>
+        <h3>Battle Arena</h3>
+        <p>Build a squad of 3, choose your stance each round, and fight other players' teams turn by turn.</p>
+      </div>
+      <div class="portal build" onclick="openMode('build')">
+        <span class="tag">BUILD</span>
+        <span class="icon">🏗️</span>
+        <h3>Freeform Plot</h3>
+        <p>Place trees, lanterns, torii gates and more on your own grid. Publish it so friends can visit.</p>
+      </div>
+      <div class="portal calm" onclick="openMode('calm')">
+        <span class="tag">CALM</span>
+        <span class="icon">🌿</span>
+        <h3>Quiet Realm</h3>
+        <p>Tend a garden, care for a companion, explore short scenes, or just vibe with ambient visuals.</p>
+      </div>
+      <div class="portal social" onclick="openMode('social')">
+        <span class="tag">SOCIAL</span>
+        <span class="icon">💬</span>
+        <h3>Together</h3>
+        <p>Add friends, browse the world board, visit plots, and chat privately or in groups.</p>
+      </div>
+    </div>
+  `;
+}
+function openMode(m){ VIEW=m; SUB=''; render(); }
+window.openMode = openMode;
+
+/* ================= PVP ================= */
+async function renderPvp(main){
+  SUB = SUB || 'team';
+  const team = await sGet('pvp_team', false) || {members:[]};
+  const stats = await sGet('pvp_stats:'+ME.username, true) || {wins:0,losses:0};
+  main.innerHTML = `
+    <div class="sect-head">
+      <h2>⚔️ Battle Arena</h2>
+      <div class="subtabs">
+        <div class="subtab ${SUB==='team'?'active':''}" onclick="pvpTab('team')">My Team</div>
+        <div class="subtab ${SUB==='fight'?'active':''}" onclick="pvpTab('fight')">Find Opponent</div>
+        <div class="subtab ${SUB==='board'?'active':''}" onclick="pvpTab('board')">Leaderboard</div>
+      </div>
+    </div>
+    <div id="pvpBody"></div>
+  `;
+  const body = document.getElementById('pvpBody');
+  if(SUB==='team') return renderPvpTeam(body, team);
+  if(SUB==='fight') return renderPvpFight(body, team, stats);
+  if(SUB==='board') return renderPvpBoard(body);
+}
+function pvpTab(t){ SUB=t; render(); }
+window.pvpTab = pvpTab;
+
+function renderPvpTeam(body, team){
+  body.innerHTML = `
+    <div class="panel">
+      <p class="hint">Pick exactly 3 fighters. Tap a character to add or remove them from your squad.</p>
+      <div class="team-slots">
+        ${[0,1,2].map(i=>{
+          const cid = team.members[i];
+          const c = cid?charById(cid):null;
+          return `<div class="team-slot ${c?'filled':''}">${c?c.av:'?'}</div>`;
+        }).join('')}
+      </div>
+      <div class="roster" id="rosterGrid"></div>
+      <button class="btn primary" style="margin-top:14px" id="saveTeamBtn" ${team.members.length!==3?'disabled':''}>Save & Publish Team</button>
+      <div class="small-note" id="teamMsg"></div>
+    </div>
+  `;
+  const grid = document.getElementById('rosterGrid');
+  ROSTER.forEach(c=>{
+    const picked = team.members.includes(c.id);
+    const div = document.createElement('div');
+    div.className = 'char-card'+(picked?' picked':'');
+    div.innerHTML = `
+      <div class="char-aura" style="background:${elemColor(c.elem)}"></div>
+      <div class="cav">${c.av}</div>
+      <h4>${c.name}</h4>
+      <div class="elem" style="color:${elemColor(c.elem)}">${c.elem} · ${c.title}</div>
+      <div class="bars">
+        HP <div class="bar-bg"><div class="bar-fill" style="width:${c.hp/1.3}%;background:#57ff9d"></div></div>
+        ATK <div class="bar-bg"><div class="bar-fill" style="width:${c.atk}%;background:#ff4d8d"></div></div>
+        SPD <div class="bar-bg"><div class="bar-fill" style="width:${c.spd}%;background:#43e8ff"></div></div>
+      </div>
+    `;
+    div.onclick = ()=>{
+      if(picked){ team.members = team.members.filter(id=>id!==c.id); }
+      else { if(team.members.length>=3) return; team.members.push(c.id); }
+      renderPvpTeam(body, team);
+    };
+    grid.appendChild(div);
+  });
+  document.getElementById('saveTeamBtn').onclick = async ()=>{
+    await sSet('pvp_team', team, false);
+    const stats = await sGet('pvp_stats:'+ME.username, true) || {wins:0,losses:0};
+    await sSet('pvp_stats:'+ME.username, {...stats, username:ME.username, avatar:ME.avatar, color:ME.color, team:team.members, updatedAt:Date.now()}, true);
+    document.getElementById('teamMsg').textContent = 'Team published! Other players can now challenge you.';
+  };
+}
+
+async function renderPvpFight(body, myTeam, myStats){
+  if(myTeam.members.length!==3){
+    body.innerHTML = `<div class="panel"><p class="hint">Save a full team of 3 in the "My Team" tab before battling.</p></div>`;
+    return;
+  }
+  body.innerHTML = `<div class="panel"><p class="hint">Loading opponents...</p></div>`;
+  const keys = await sList('pvp_stats:', true);
+  const opponents = [];
+  for(const k of keys){
+    const v = await sGet(k, true);
+    if(v && v.username!==ME.username && v.team && v.team.length===3) opponents.push(v);
+  }
+  if(opponents.length===0){
+    body.innerHTML = `<div class="panel"><p class="hint">No other trainers have published a team yet. Check back soon, or invite a friend to build one!</p></div>`;
+    return;
+  }
+  body.innerHTML = `<div class="panel"><p class="hint">Choose an opponent to challenge:</p><div id="oppList"></div></div>`;
+  const list = document.getElementById('oppList');
+  opponents.forEach(o=>{
+    const row = document.createElement('div');
+    row.className = 'leader-row';
+    row.innerHTML = `
+      <div class="lname"><span>${o.avatar}</span> ${o.username}</div>
+      <div class="lstats">${o.team.map(id=>charById(id).av).join(' ')} &nbsp; ${o.wins||0}W-${o.losses||0}L</div>
+      <button class="btn primary small">Battle</button>
+    `;
+    row.querySelector('button').onclick = ()=> startBattle(myTeam.members, o);
+    list.appendChild(row);
+  });
+}
+
+function teamStatBlock(ids){
+  return ids.map(id=>({...charById(id), curHp:charById(id).hp}));
+}
+
+let BATTLE = null;
+function startBattle(myIds, opp){
+  BATTLE = {
+    me: teamStatBlock(myIds),
+    opp: teamStatBlock(opp.team),
+    oppMeta: opp,
+    log: ['A challenge begins!'],
+    round: 1,
+    over:false,
+  };
+  const main = document.getElementById('main');
+  renderBattle(main);
+}
+function teamHp(team){ return team.reduce((s,c)=>s+Math.max(0,c.curHp),0); }
+function teamAvgElem(team){ return team[0].elem; }
+
+function renderBattle(main){
+  const b = BATTLE;
+  main.innerHTML = `
+    <div class="sect-head"><h2>⚔️ Battle vs ${b.oppMeta.username}</h2><div class="subtab active">Round ${b.round}</div></div>
+    <div class="panel">
+      <div class="battle-arena">
+        <div class="fighter-col">
+          <h4>${ME.username} (You)</h4>
+          ${b.me.map(c=>fighterHpHtml(c)).join('')}
+        </div>
+        <div class="fighter-col">
+          <h4>${b.oppMeta.username}</h4>
+          ${b.opp.map(c=>fighterHpHtml(c)).join('')}
+        </div>
+      </div>
+      ${b.over? `
+        <div style="text-align:center;margin-top:16px;">
+          <h3 style="color:${teamHp(b.me)>0?'#57ff9d':'#ff4d8d'}">${teamHp(b.me)>0?'Victory!':'Defeat...'}</h3>
+          <button class="btn primary" onclick="finishBattle()">Continue</button>
+        </div>
+      ` : `
+        <div class="stance-row">
+          <button class="btn primary" onclick="battleStance('attack')">⚔️ Attack</button>
+          <button class="btn cyan" onclick="battleStance('defend')">🛡️ Defend</button>
+          <button class="btn gold" onclick="battleStance('special')">✨ Special</button>
+        </div>
+      `}
+      <div class="log-box" id="logBox">${b.log.map(l=>`<div>${l}</div>`).join('')}</div>
+    </div>
+  `;
+  const lb = document.getElementById('logBox');
+  if(lb) lb.scrollTop = lb.scrollHeight;
+}
+function fighterHpHtml(c){
+  const pct = Math.max(0, Math.round((c.curHp/c.hp)*100));
+  const ec = elemColor(c.elem);
+  return `
+    <div class="hp-wrap" style="border-left:3px solid ${ec}">
+      <div class="hp-name"><span>${c.av} ${c.name}</span><span class="mono">${Math.max(0,Math.round(c.curHp))}/${c.hp}</span></div>
+      <div class="hp-bar-bg"><div class="hp-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,${ec},var(--accent-magenta))"></div></div>
+    </div>
+  `;
+}
+function battleStance(stance){
+  const b = BATTLE;
+  const oppStances = ['attack','defend','special'];
+  const oppStance = oppStances[Math.floor(Math.random()*3)];
+  const dmgMod = {attack:1.2, defend:0.6, special:1.1};
+  const takeMod = {attack:1.2, defend:0.6, special:1.0};
+
+  const myAliveElem = b.me.find(c=>c.curHp>0)?.elem || b.me[0].elem;
+  const oppAliveElem = b.opp.find(c=>c.curHp>0)?.elem || b.opp[0].elem;
+  const myPower = b.me.reduce((s,c)=>s+(c.curHp>0?c.atk:0),0);
+  const oppPower = b.opp.reduce((s,c)=>s+(c.curHp>0?c.atk:0),0);
+
+  let myDmg = myPower * dmgMod[stance] * matchup(myAliveElem, oppAliveElem) * (0.85+Math.random()*0.3);
+  let oppDmg = oppPower * dmgMod[oppStance] * matchup(oppAliveElem, myAliveElem) * (0.85+Math.random()*0.3);
+  myDmg *= takeMod[oppStance]; // opponent's defensive stance reduces incoming... actually applies to dmg they take
+  oppDmg *= takeMod[stance];
+
+  applyDamage(b.opp, myDmg);
+  applyDamage(b.me, oppDmg);
+
+  b.log.push(`Round ${b.round}: You used <b>${stance}</b>, ${b.oppMeta.username} used <b>${oppStance}</b>.`);
+  b.log.push(`You dealt ${Math.round(myDmg)} dmg · took ${Math.round(oppDmg)} dmg.`);
+  b.round++;
+
+  if(teamHp(b.me)<=0 || teamHp(b.opp)<=0){
+    b.over = true;
+    b.log.push(teamHp(b.me)>0 ? '🎉 You won the battle!' : '💀 Your team was defeated.');
+  }
+  renderBattle(document.getElementById('main'));
+}
+function applyDamage(team, totalDmg){
+  const alive = team.filter(c=>c.curHp>0);
+  if(alive.length===0) return;
+  const each = totalDmg/alive.length;
+  alive.forEach(c=> c.curHp = Math.max(0, c.curHp-each));
+}
+window.battleStance = battleStance;
+
+async function finishBattle(){
+  const won = teamHp(BATTLE.me)>0;
+  const stats = await sGet('pvp_stats:'+ME.username, true) || {wins:0,losses:0};
+  stats.wins = (stats.wins||0) + (won?1:0);
+  stats.losses = (stats.losses||0) + (won?0:1);
+  stats.username=ME.username; stats.avatar=ME.avatar; stats.color=ME.color;
+  const myTeam = await sGet('pvp_team', false);
+  stats.team = myTeam.members; stats.updatedAt = Date.now();
+  await sSet('pvp_stats:'+ME.username, stats, true);
+  const wp = await sGet('world_profile:'+ME.username, true) || {};
+  await sSet('world_profile:'+ME.username, {...wp, username:ME.username, avatar:ME.avatar, color:ME.color, wins:stats.wins, losses:stats.losses, updatedAt:Date.now()}, true);
+  BATTLE = null;
+  VIEW='pvp'; SUB='fight'; render();
+}
+window.finishBattle = finishBattle;
+
+async function renderPvpBoard(body){
+  body.innerHTML = `<div class="panel"><p class="hint">Loading leaderboard...</p></div>`;
+  const keys = await sList('pvp_stats:', true);
+  const rows = [];
+  for(const k of keys){ const v = await sGet(k, true); if(v) rows.push(v); }
+  rows.sort((a,b)=> (b.wins||0)-(b.losses||0) - ((a.wins||0)-(a.losses||0)));
+  body.innerHTML = `
+    <div class="panel">
+      ${rows.length===0? '<div class="empty">No battles recorded yet.</div>' : rows.map(r=>`
+        <div class="leader-row">
+          <div class="lname"><span>${r.avatar||'🙂'}</span> ${r.username}</div>
+          <div class="lstats mono">${r.wins||0}W - ${r.losses||0}L</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+/* ================= BUILDING ================= */
+async function renderBuild(main, base){
+  // Only load from storage on first entry into this mode; internal actions
+  // (palette switch, category switch, clear) reuse the in-memory grid so
+  // unpublished edits are never silently discarded.
+  if(!base){ base = await sGet('base', false) || {grid: Array(GRID_ROWS*GRID_COLS).fill('empty')}; }
+  CACHE.selPal = CACHE.selPal || 'grass';
+  CACHE.selCat = CACHE.selCat || 'Ground';
+  main.innerHTML = `
+    <div class="sect-head"><h2>🏗️ Freeform Plot</h2>
+      <div>
+        <button class="btn" id="clearBtn">Clear</button>
+        <button class="btn primary" id="publishBtn">Save & Publish</button>
+      </div>
+    </div>
+    <div class="panel">
+      <p class="hint">Pick an item, then click tiles to place it. Publish so friends can visit your plot from the Social tab.</p>
+      <div class="subtabs" id="catRow" style="margin-bottom:10px"></div>
+      <div class="palette" id="palRow"></div>
+      <div class="grid-build" id="gridBuild"></div>
+      <div class="small-note" id="buildMsg"></div>
+    </div>
+  `;
+  const catRow = document.getElementById('catRow');
+  PAL_CATS.forEach(cat=>{
+    const d = document.createElement('div');
+    d.className = 'subtab'+(CACHE.selCat===cat?' active':'');
+    d.textContent = cat;
+    d.onclick = ()=>{ CACHE.selCat = cat; renderBuild(main, base); };
+    catRow.appendChild(d);
+  });
+  const palRow = document.getElementById('palRow');
+  const eraser = document.createElement('div');
+  eraser.className = 'pal-item'+(CACHE.selPal==='empty'?' sel':'');
+  eraser.textContent = '⬛';
+  eraser.title = 'Eraser';
+  eraser.onclick = ()=>{ CACHE.selPal='empty'; renderBuild(main, base); };
+  palRow.appendChild(eraser);
+  PALETTE.filter(p=>p.cat===CACHE.selCat).forEach(p=>{
+    const d = document.createElement('div');
+    d.className = 'pal-item'+(CACHE.selPal===p.id?' sel':'');
+    d.textContent = p.ic;
+    d.title = p.id;
+    d.onclick = ()=>{ CACHE.selPal = p.id; renderBuild(main, base); };
+    palRow.appendChild(d);
+  });
+  const gridEl = document.getElementById('gridBuild');
+  base.grid.forEach((cellId, idx)=>{
+    const c = document.createElement('div');
+    c.className = 'cell';
+    c.style.background = cellId==='empty' ? '' : palTint(cellId);
+    c.textContent = cellId==='empty' ? '' : palIcon(cellId);
+    c.onclick = ()=>{
+      base.grid[idx] = CACHE.selPal;
+      c.style.background = CACHE.selPal==='empty' ? '' : palTint(CACHE.selPal);
+      c.textContent = CACHE.selPal==='empty' ? '' : palIcon(CACHE.selPal);
+    };
+    gridEl.appendChild(c);
+  });
+  document.getElementById('clearBtn').onclick = ()=>{
+    base.grid = Array(GRID_ROWS*GRID_COLS).fill('empty');
+    renderBuild(main, base);
+  };
+  document.getElementById('publishBtn').onclick = async ()=>{
+    await sSet('base', base, false);
+    await sSet('world_base:'+ME.username, {username:ME.username, avatar:ME.avatar, color:ME.color, grid: base.grid, updatedAt: Date.now()}, true);
+    document.getElementById('buildMsg').textContent = 'Plot saved and published!';
+  };
+}
+
+/* ================= CALM ================= */
+function renderCalm(main){
+  SUB = SUB || 'menu';
+  main.innerHTML = `
+    <div class="sect-head"><h2>🌿 Quiet Realm</h2>
+      <div class="subtabs">
+        <div class="subtab ${SUB==='menu'?'active':''}" onclick="calmTab('menu')">Overview</div>
+        <div class="subtab ${SUB==='garden'?'active':''}" onclick="calmTab('garden')">Garden</div>
+        <div class="subtab ${SUB==='pet'?'active':''}" onclick="calmTab('pet')">Companion</div>
+        <div class="subtab ${SUB==='explore'?'active':''}" onclick="calmTab('explore')">Explore</div>
+        <div class="subtab ${SUB==='vibe'?'active':''}" onclick="calmTab('vibe')">Vibe Mode</div>
+      </div>
+    </div>
+    <div id="calmBody"></div>
+  `;
+  const body = document.getElementById('calmBody');
+  if(SUB==='menu') return renderCalmMenu(body);
+  if(SUB==='garden') return renderGarden(body);
+  if(SUB==='pet') return renderPet(body);
+  if(SUB==='explore') return renderExplore(body);
+  if(SUB==='vibe') return renderVibe(body);
+}
+function calmTab(t){ stopVibe(); SUB=t; render(); }
+window.calmTab = calmTab;
+
+function renderCalmMenu(body){
+  body.innerHTML = `
+    <div class="calm-tiles">
+      <div class="calm-tile" onclick="calmTab('garden')" style="cursor:pointer"><div class="ci">🌱</div><h4>Garden</h4><p class="hint">Plant & grow</p></div>
+      <div class="calm-tile" onclick="calmTab('pet')" style="cursor:pointer"><div class="ci">🦊</div><h4>Companion</h4><p class="hint">Feed & play</p></div>
+      <div class="calm-tile" onclick="calmTab('explore')" style="cursor:pointer"><div class="ci">🗺️</div><h4>Explore</h4><p class="hint">Short scenes</p></div>
+      <div class="calm-tile" onclick="calmTab('vibe')" style="cursor:pointer"><div class="ci">🌙</div><h4>Vibe Mode</h4><p class="hint">Ambient chill</p></div>
+    </div>
+  `;
+}
+
+/* --- Garden --- */
+async function renderGarden(body){
+  let garden = await sGet('garden', false);
+  if(!garden){ garden = {plots: Array(6).fill(null)}; await sSet('garden', garden, false); }
+  body.innerHTML = `<div class="panel"><p class="hint">Plant seeds and check back later — they grow over real time. Water to speed things up.</p><div class="garden-grid" id="gGrid"></div></div>`;
+  const grid = document.getElementById('gGrid');
+  garden.plots.forEach((plot, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'plot';
+    if(!plot){
+      div.innerHTML = `<div>➕</div><small>Empty plot</small>`;
+      div.onclick = async ()=>{
+        garden.plots[idx] = {plantedAt: Date.now(), watered:0};
+        await sSet('garden', garden, false);
+        renderGarden(body);
+      };
+    } else {
+      const stage = growthStage(plot);
+      const stageEmoji = ['🌱','🌿','🌸'][stage];
+      div.innerHTML = `<div>${stageEmoji}</div><small>${['Sprouting','Growing','Bloomed! tap to harvest'][stage]}</small>`;
+      div.onclick = async ()=>{
+        if(stage===2){
+          garden.plots[idx] = null;
+          const harvestCount = (garden.harvestCount||0)+1;
+          garden.harvestCount = harvestCount;
+          await sSet('garden', garden, false);
+          renderGarden(body);
+        } else {
+          plot.watered = (plot.watered||0)+1;
+          plot.plantedAt -= 20000; // watering nudges growth forward
+          await sSet('garden', garden, false);
+          renderGarden(body);
+        }
+      };
+    }
+    grid.appendChild(div);
+  });
+}
+function growthStage(plot){
+  const elapsed = Date.now() - plot.plantedAt;
+  if(elapsed > 90000) return 2;
+  if(elapsed > 40000) return 1;
+  return 0;
+}
+
+/* --- Pet --- */
+async function renderPet(body){
+  let pet = await sGet('pet', false);
+  if(!pet){
+    body.innerHTML = `
+      <div class="panel">
+        <p class="hint">Choose a companion to look after.</p>
+        <div class="roster" id="petChoices"></div>
+      </div>
+    `;
+    const grid = document.getElementById('petChoices');
+    PET_SPECIES.forEach(s=>{
+      const d = document.createElement('div');
+      d.className = 'char-card';
+      d.innerHTML = `<div class="char-aura" style="background:${s.c}"></div><div class="cav">${s.av}</div><h4>${s.name}</h4>`;
+      d.onclick = async ()=>{
+        pet = {species:s.id, name:s.name, av:s.av, hunger:80, happiness:80, energy:80, lastUpdate:Date.now()};
+        await sSet('pet', pet, false);
+        renderPet(body);
+      };
+      grid.appendChild(d);
+    });
+    return;
+  }
+  pet = decayPet(pet);
+  await sSet('pet', pet, false);
+  const petMeta = PET_SPECIES.find(s=>s.id===pet.species) || {c:'#a97bff'};
+  body.innerHTML = `
+    <div class="panel">
+      <div class="pet-box">
+        <div class="pet-portrait" style="box-shadow:0 0 40px -8px ${petMeta.c}">${pet.av}</div>
+        <div class="pet-stats">
+          <h3 style="margin:0 0 10px">${pet.name}</h3>
+          ${petStatRow('Hunger', pet.hunger, '#ffcb57')}
+          ${petStatRow('Happiness', pet.happiness, '#ff4d8d')}
+          ${petStatRow('Energy', pet.energy, '#43e8ff')}
+          <div class="stance-row" style="margin-top:14px">
+            <button class="btn gold" id="feedBtn">🍙 Feed</button>
+            <button class="btn primary" id="playBtn">🎾 Play</button>
+            <button class="btn cyan" id="restBtn">💤 Rest</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  function petStatRow(label,val,color){
+    return `<div class="pstat"><div class="plabel"><span>${label}</span><span class="mono">${Math.round(val)}</span></div><div class="pbar-bg"><div class="pbar-fill" style="width:${val}%;background:${color}"></div></div></div>`;
+  }
+  document.getElementById('feedBtn').onclick = async ()=>{ pet.hunger=Math.min(100,pet.hunger+25); pet.lastUpdate=Date.now(); await sSet('pet',pet,false); renderPet(body); };
+  document.getElementById('playBtn').onclick = async ()=>{ pet.happiness=Math.min(100,pet.happiness+25); pet.energy=Math.max(0,pet.energy-10); pet.lastUpdate=Date.now(); await sSet('pet',pet,false); renderPet(body); };
+  document.getElementById('restBtn').onclick = async ()=>{ pet.energy=Math.min(100,pet.energy+30); pet.lastUpdate=Date.now(); await sSet('pet',pet,false); renderPet(body); };
+}
+function decayPet(pet){
+  const mins = (Date.now()-pet.lastUpdate)/60000;
+  const decay = Math.min(60, mins*2);
+  pet.hunger = Math.max(0, pet.hunger-decay);
+  pet.happiness = Math.max(0, pet.happiness-decay*0.7);
+  pet.energy = Math.max(0, pet.energy-decay*0.5);
+  return pet;
+}
+
+/* --- Explore --- */
+function renderExplore(body){
+  CACHE.sceneIdx = CACHE.sceneIdx || 0;
+  const s = SCENES[CACHE.sceneIdx];
+  body.innerHTML = `
+    <div class="panel">
+      <div class="scene-box">
+        <div class="scene-emoji">${s.ic}</div>
+        <div class="scene-text">${s.text}</div>
+        <div class="dots">${SCENES.map((_,i)=>`<div class="dot ${i===CACHE.sceneIdx?'on':''}"></div>`).join('')}</div>
+      </div>
+      <div class="stance-row" style="justify-content:center;margin-top:14px">
+        <button class="btn" id="prevScene" ${CACHE.sceneIdx===0?'disabled':''}>Back</button>
+        <button class="btn primary" id="nextScene" ${CACHE.sceneIdx===SCENES.length-1?'disabled':''}>Continue</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('prevScene').onclick = ()=>{ CACHE.sceneIdx--; renderExplore(body); };
+  document.getElementById('nextScene').onclick = ()=>{ CACHE.sceneIdx++; renderExplore(body); };
+}
+
+/* --- Vibe mode --- */
+const VIBE_THEMES = {
+  nebula: {label:'🌌 Nebula', hueMin:250, hueMax:330, bg:'#0b0716', tone:[220,277]},
+  ocean:  {label:'🌊 Ocean',  hueMin:180, hueMax:230, bg:'#04141c', tone:[196,247]},
+  ember:  {label:'🔥 Ember',  hueMin:10,  hueMax:45,  bg:'#1a0c06', tone:[164,207]},
+  forest: {label:'🌿 Forest', hueMin:100, hueMax:160, bg:'#0a1610', tone:[247,311]},
+};
+const MEDIA_TYPE_ICON = {image:'🖼️', video:'🎬', audio:'🎵'};
+const MAX_PERSIST_BYTES = 3 * 1024 * 1024; // files under this are base64-saved so they persist; larger ones stay session-only
+
+async function renderVibe(body){
+  CACHE.vibeTheme = CACHE.vibeTheme || 'nebula';
+  CACHE.vibeActive = CACHE.vibeActive || {mode:'visual'};
+  CACHE.mediaAddType = CACHE.mediaAddType || 'image';
+  CACHE.sessionMedia = CACHE.sessionMedia || [];
+  const stored = await sGet('vibe_media', false) || {items:[]};
+  const allMedia = [...stored.items, ...CACHE.sessionMedia];
+  const theme = VIBE_THEMES[CACHE.vibeTheme];
+
+  body.innerHTML = `
+    <div class="panel">
+      <div class="stance-row" style="margin-bottom:12px" id="themeRow"></div>
+      <div class="vibe-canvas-wrap" id="vibeWrap" style="background:${theme.bg}">
+        <canvas id="vibeCanvas" style="display:${CACHE.vibeActive.mode==='visual'?'block':'none'}"></canvas>
+        ${CACHE.vibeActive.mode==='video' ? `<video id="vibeVideo" src="${(allMedia.find(m=>m.id===CACHE.vibeActive.id)||{}).src||''}" autoplay loop muted playsinline></video>` : ''}
+        <div class="vibe-controls">
+          <span class="hint" style="margin:0">${CACHE.vibeActive.mode==='visual' ? 'Ambient visuals, no goals — just watch or listen.' : CACHE.vibeActive.mode==='image' ? 'Custom image background — blobs drift over it.' : 'Playing your custom video.'}</span>
+          <div style="display:flex;gap:8px;">
+            ${CACHE.vibeActive.mode!=='visual' ? '<button class="btn small" id="clearBgBtn">✕ Use default visuals</button>' : ''}
+            <button class="btn cyan small" id="soundToggle">🔈 Ambience: Off</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="media-panel">
+        <h4 style="margin:0 0 8px;font-size:14px;">🎨 My Media</h4>
+        <p class="hint" style="margin:0 0 10px">Add your own images, videos, or sound effects to personalize this space. Links are saved for next time; uploaded files under 3MB are saved too — larger uploads only last this session.</p>
+        <div class="media-add-row">
+          <select id="mediaTypeSel">
+            <option value="image" ${CACHE.mediaAddType==='image'?'selected':''}>🖼️ Image URL</option>
+            <option value="video" ${CACHE.mediaAddType==='video'?'selected':''}>🎬 Video URL</option>
+            <option value="audio" ${CACHE.mediaAddType==='audio'?'selected':''}>🎵 Sound URL</option>
+          </select>
+          <input type="text" id="mediaUrlInput" placeholder="Paste a direct link (https://...)">
+          <button class="btn primary small" id="addUrlBtn">Add Link</button>
+          <label class="upload-label">📁 Upload file
+            <input type="file" id="mediaFileInput" accept="image/*,video/*,audio/*" style="display:none">
+          </label>
+        </div>
+        <div class="small-note" id="mediaMsg"></div>
+        <div class="media-grid" id="mediaGrid"></div>
+      </div>
+    </div>
+  `;
+
+  // Theme buttons
+  const themeRow = document.getElementById('themeRow');
+  Object.keys(VIBE_THEMES).forEach(key=>{
+    const b = document.createElement('button');
+    b.className = 'btn small'+(CACHE.vibeTheme===key?' primary':'');
+    b.textContent = VIBE_THEMES[key].label;
+    b.onclick = ()=>{ stopVibeVisual(); CACHE.vibeTheme = key; renderVibe(body); };
+    themeRow.appendChild(b);
+  });
+
+  if(CACHE.vibeActive.mode==='visual'){ startVibeVisual(); }
+  const soundBtn = document.getElementById('soundToggle');
+  soundBtn.textContent = audioCtx ? '🔊 Ambience: On' : '🔈 Ambience: Off';
+  soundBtn.onclick = ()=>{
+    if(audioCtx){ stopVibeSound(); } else { startVibeSound(); }
+    renderVibe(body);
+  };
+  const clearBgBtn = document.getElementById('clearBgBtn');
+  if(clearBgBtn) clearBgBtn.onclick = ()=>{ CACHE.vibeActive = {mode:'visual'}; renderVibe(body); };
+
+  // Media add via URL
+  document.getElementById('mediaTypeSel').onchange = (e)=>{ CACHE.mediaAddType = e.target.value; };
+  document.getElementById('addUrlBtn').onclick = async ()=>{
+    const urlInput = document.getElementById('mediaUrlInput');
+    const url = urlInput.value.trim();
+    const msg = document.getElementById('mediaMsg');
+    if(!/^https?:\/\/.+/i.test(url)){ msg.textContent = 'Please paste a valid link starting with http(s)://'; return; }
+    const item = {id:'m_'+Date.now(), type:CACHE.mediaAddType, src:url, name:url.split('/').pop().slice(0,40)||url, mode:'url', addedAt:Date.now()};
+    stored.items.push(item);
+    await sSet('vibe_media', stored, false);
+    urlInput.value='';
+    msg.textContent = 'Added!';
+    renderVibe(body);
+  };
+
+  // Media add via file upload
+  document.getElementById('mediaFileInput').onchange = (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const type = file.type.startsWith('image') ? 'image' : file.type.startsWith('video') ? 'video' : file.type.startsWith('audio') ? 'audio' : null;
+    const msg = document.getElementById('mediaMsg');
+    if(!type){ msg.textContent = 'Unsupported file type — please choose an image, video, or audio file.'; return; }
+    const reader = new FileReader();
+    reader.onload = async ()=>{
+      const dataUrl = reader.result;
+      if(file.size <= MAX_PERSIST_BYTES){
+        const item = {id:'m_'+Date.now(), type, src:dataUrl, name:file.name.slice(0,40), mode:'upload', addedAt:Date.now()};
+        stored.items.push(item);
+        const ok = await sSet('vibe_media', stored, false);
+        msg.textContent = ok ? 'Uploaded and saved!' : 'Uploaded, but saving failed — it will only last this session.';
+        if(!ok){ item.session=true; CACHE.sessionMedia.push(item); stored.items.pop(); }
+      } else {
+        const item = {id:'m_'+Date.now(), type, src:dataUrl, name:file.name.slice(0,40), mode:'upload', session:true, addedAt:Date.now()};
+        CACHE.sessionMedia.push(item);
+        msg.textContent = 'File added for this session only (too large to save permanently).';
+      }
+      renderVibe(body);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Gallery
+  const grid = document.getElementById('mediaGrid');
+  if(allMedia.length===0){
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No custom media yet — add a link or upload a file above.</div>';
+  }
+  allMedia.slice().reverse().forEach(item=>{
+    const card = document.createElement('div');
+    const isActiveBg = CACHE.vibeActive.mode!=='visual' && CACHE.vibeActive.id===item.id;
+    const isPlaying = item.type==='audio' && VIBE_AUDIO[item.id] && !VIBE_AUDIO[item.id].paused;
+    card.className = 'media-card'+(isActiveBg?' active-bg':'')+(isPlaying?' playing':'');
+    let thumbHtml = '';
+    if(item.type==='image') thumbHtml = `<img class="mthumb" src="${item.src}" onerror="this.style.display='none'">`;
+    if(item.type==='video') thumbHtml = `<video class="mthumb" src="${item.src}" muted></video>`;
+    card.innerHTML = `
+      ${thumbHtml}
+      <div class="mtop"><span class="micon">${MEDIA_TYPE_ICON[item.type]}</span><span class="mname">${item.name}</span></div>
+      ${item.session?'<span class="session-tag">Session only</span>':''}
+      <div class="mrow" id="mrow_${item.id}"></div>
+    `;
+    const mrow = card.querySelector('.mrow');
+    if(item.type==='image'){
+      const setBtn = document.createElement('button');
+      setBtn.className = 'btn small'+(isActiveBg?' primary':'');
+      setBtn.textContent = isActiveBg ? 'Background ✓' : 'Set as background';
+      setBtn.onclick = ()=>{ stopVibeVisual(); CACHE.vibeActive = {mode:'image', id:item.id}; renderVibe(body); };
+      mrow.appendChild(setBtn);
+    }
+    if(item.type==='video'){
+      const setBtn = document.createElement('button');
+      setBtn.className = 'btn small'+(isActiveBg?' primary':'');
+      setBtn.textContent = isActiveBg ? 'Playing ✓' : 'Play as background';
+      setBtn.onclick = ()=>{ stopVibeVisual(); CACHE.vibeActive = {mode:'video', id:item.id}; renderVibe(body); };
+      mrow.appendChild(setBtn);
+    }
+    if(item.type==='audio'){
+      const playBtn = document.createElement('button');
+      playBtn.className = 'btn small'+(isPlaying?' cyan':'');
+      playBtn.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+      playBtn.onclick = ()=>{ toggleCustomAudio(item); renderVibe(body); };
+      mrow.appendChild(playBtn);
+      const vol = document.createElement('input');
+      vol.type='range'; vol.min=0; vol.max=1; vol.step=0.05; vol.className='vol-slider';
+      vol.value = VIBE_AUDIO[item.id] ? VIBE_AUDIO[item.id].volume : 0.6;
+      vol.oninput = ()=>{ if(VIBE_AUDIO[item.id]) VIBE_AUDIO[item.id].volume = parseFloat(vol.value); };
+      mrow.appendChild(vol);
+    }
+    const rmBtn = document.createElement('button');
+    rmBtn.className = 'btn small';
+    rmBtn.textContent = '🗑';
+    rmBtn.onclick = async ()=>{
+      if(item.type==='audio' && VIBE_AUDIO[item.id]){ VIBE_AUDIO[item.id].pause(); delete VIBE_AUDIO[item.id]; }
+      if(item.session){
+        CACHE.sessionMedia = CACHE.sessionMedia.filter(m=>m.id!==item.id);
+      } else {
+        stored.items = stored.items.filter(m=>m.id!==item.id);
+        await sSet('vibe_media', stored, false);
+      }
+      if(CACHE.vibeActive.id===item.id) CACHE.vibeActive = {mode:'visual'};
+      renderVibe(body);
+    };
+    mrow.appendChild(rmBtn);
+    grid.appendChild(card);
+  });
+}
+
+function toggleCustomAudio(item){
+  let el = VIBE_AUDIO[item.id];
+  if(!el){
+    el = new Audio(item.src);
+    el.loop = true;
+    el.volume = 0.6;
+    VIBE_AUDIO[item.id] = el;
+  }
+  if(el.paused) el.play().catch(()=>{}); else el.pause();
+}
+
+function startVibeVisual(){
+  const canvas = document.getElementById('vibeCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const theme = VIBE_THEMES[CACHE.vibeTheme];
+  const wrap = document.getElementById('vibeWrap');
+  function resize(){ canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; }
+  resize();
+  const showingImage = CACHE.vibeActive.mode==='image';
+  const blobs = Array.from({length:5},()=>({
+    x: Math.random(), y: Math.random(),
+    r: 60+Math.random()*90,
+    dx:(Math.random()-0.5)*0.0006, dy:(Math.random()-0.5)*0.0006,
+    hue: theme.hueMin+Math.random()*(theme.hueMax-theme.hueMin),
+  }));
+  let t=0;
+  function frame(){
+    t+=1;
+    if(showingImage){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+    } else {
+      ctx.fillStyle = theme.bg+'2e';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+    }
+    blobs.forEach(b=>{
+      b.x += b.dx; b.y += b.dy;
+      if(b.x<0||b.x>1) b.dx*=-1;
+      if(b.y<0||b.y>1) b.dy*=-1;
+      const px = b.x*canvas.width, py = b.y*canvas.height;
+      const grad = ctx.createRadialGradient(px,py,0,px,py,b.r);
+      grad.addColorStop(0, `hsla(${b.hue},90%,65%,${showingImage?0.22:0.35})`);
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(px,py,b.r,0,Math.PI*2); ctx.fill();
+    });
+    vibeRAF = requestAnimationFrame(frame);
+  }
+  frame();
+  if(wrap && CACHE.vibeActive.mode==='image'){
+    sGet('vibe_media', false).then(stored=>{
+      const all = [...(stored?stored.items:[]), ...(CACHE.sessionMedia||[])];
+      const img = all.find(m=>m.id===CACHE.vibeActive.id);
+      if(img) wrap.style.backgroundImage = `url(${img.src})`;
+    });
+  } else if(wrap){
+    wrap.style.backgroundImage = '';
+  }
+}
+function stopVibeVisual(){
+  if(vibeRAF){ cancelAnimationFrame(vibeRAF); vibeRAF=null; }
+}
+function stopVibe(){
+  stopVibeVisual();
+  stopVibeSound();
+  Object.values(VIBE_AUDIO).forEach(el=>{ try{ el.pause(); }catch(e){} });
+}
+function startVibeSound(){
+  try{
+    const tone = (VIBE_THEMES[CACHE.vibeTheme||'nebula']||{tone:[220,277]}).tone;
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    gainNode = audioCtx.createGain(); gainNode.gain.value = 0.05;
+    gainNode.connect(audioCtx.destination);
+    oscA = audioCtx.createOscillator(); oscA.type='sine'; oscA.frequency.value=tone[0];
+    oscB = audioCtx.createOscillator(); oscB.type='sine'; oscB.frequency.value=tone[1];
+    oscA.connect(gainNode); oscB.connect(gainNode);
+    oscA.start(); oscB.start();
+  }catch(e){ console.error('audio unavailable', e); }
+}
+function stopVibeSound(){
+  if(oscA){ try{oscA.stop();}catch(e){} oscA=null; }
+  if(oscB){ try{oscB.stop();}catch(e){} oscB=null; }
+  if(audioCtx){ try{audioCtx.close();}catch(e){} audioCtx=null; }
+}
+
+
+/* ================= SOCIAL ================= */
+function renderSocial(main){
+  SUB = SUB || 'friends';
+  main.innerHTML = `
+    <div class="sect-head"><h2>💬 Together</h2>
+      <div class="subtabs">
+        <div class="subtab ${SUB==='friends'?'active':''}" onclick="socialTab('friends')">Friends</div>
+        <div class="subtab ${SUB==='world'?'active':''}" onclick="socialTab('world')">World Board</div>
+        <div class="subtab ${SUB==='chat'?'active':''}" onclick="socialTab('chat')">Chat</div>
+      </div>
+    </div>
+    <div id="socBody"></div>
+  `;
+  const body = document.getElementById('socBody');
+  if(SUB==='friends') return renderFriends(body);
+  if(SUB==='world') return renderWorld(body);
+  if(SUB==='chat') return renderChat(body);
+}
+function socialTab(t){ SUB=t; render(); }
+window.socialTab = socialTab;
+
+async function renderFriends(body){
+  const friends = await sGet('friends', false) || [];
+  body.innerHTML = `
+    <div class="panel">
+      <div class="friend-add">
+        <input type="text" id="friendInput" placeholder="Enter a username to add">
+        <button class="btn primary" id="addFriendBtn">Add</button>
+      </div>
+      <div id="friendList"></div>
+      <div class="small-note">Tip: check the World Board to see usernames of everyone who's created a character.</div>
+    </div>
+  `;
+  const list = document.getElementById('friendList');
+  if(friends.length===0){ list.innerHTML = '<div class="empty">No friends yet — add someone to chat and visit their plot.</div>'; }
+  friends.forEach(f=>{
+    const row = document.createElement('div');
+    row.className = 'friend-row';
+    row.innerHTML = `<div class="lname">🙂 ${f}</div>`;
+    const btns = document.createElement('div');
+    const visitBtn = document.createElement('button'); visitBtn.className='btn small'; visitBtn.textContent='Visit Plot';
+    visitBtn.onclick = ()=> visitFriend(f);
+    const rmBtn = document.createElement('button'); rmBtn.className='btn small'; rmBtn.style.marginLeft='6px'; rmBtn.textContent='Remove';
+    rmBtn.onclick = async ()=>{ const nf = friends.filter(x=>x!==f); await sSet('friends', nf, false); renderFriends(body); };
+    btns.appendChild(visitBtn); btns.appendChild(rmBtn);
+    row.appendChild(btns);
+    list.appendChild(row);
+  });
+  document.getElementById('addFriendBtn').onclick = async ()=>{
+    const name = sanitize(document.getElementById('friendInput').value);
+    if(!name || name===ME.username) return;
+    if(!friends.includes(name)) friends.push(name);
+    await sSet('friends', friends, false);
+    renderFriends(body);
+  };
+}
+async function visitFriend(username){
+  const base = await sGet('world_base:'+username, true);
+  const main = document.getElementById('main');
+  const returnTab = (VIEW==='social' && SUB) ? SUB : 'friends';
+  main.innerHTML = `
+    <div class="sect-head"><h2>🏗️ ${username}'s Plot</h2><button class="btn" onclick="socialTab('${returnTab}')">Back</button></div>
+    <div class="panel">
+      ${!base ? '<div class="empty">This player has not published a plot yet.</div>' : `<div class="grid-build">${base.grid.map(c=>`<div class="cell" style="background:${c==='empty'?'':palTint(c)}">${c==='empty'?'':palIcon(c)}</div>`).join('')}</div>`}
+    </div>
+  `;
+}
+window.visitFriend = visitFriend;
+
+async function renderWorld(body){
+  body.innerHTML = `<div class="panel"><p class="hint">Loading world board...</p></div>`;
+  const keys = await sList('world_profile:', true);
+  const players = [];
+  for(const k of keys){ const v = await sGet(k, true); if(v) players.push(v); }
+  body.innerHTML = `
+    <div class="panel">
+      <div class="world-grid">
+        ${players.length===0? '<div class="empty">No players yet.</div>' : players.map(p=>`
+          <div class="world-card">
+            <div class="wtop">
+              <div class="orb" style="background:${p.color||'#333'};--glow:${p.color||'#333'}">${p.avatar||'🙂'}</div>
+              <div><b>${p.username}</b><div class="hint" style="margin:0">${p.wins||0}W - ${p.losses||0}L</div></div>
+            </div>
+            <div class="stance-row">
+              <button class="btn small" onclick="addFriendQuick('${p.username}')">Add Friend</button>
+              <button class="btn small" onclick="visitFriend('${p.username}')">Visit</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+async function addFriendQuick(username){
+  if(username===ME.username) return;
+  const friends = await sGet('friends', false) || [];
+  if(!friends.includes(username)) friends.push(username);
+  await sSet('friends', friends, false);
+  render();
+}
+window.addFriendQuick = addFriendQuick;
+
+async function renderChat(body){
+  const friends = await sGet('friends', false) || [];
+  const groups = await sGet('my_groups', false) || [];
+  CACHE.activeChat = CACHE.activeChat || (friends[0] ? {type:'dm', id:friends[0], label:friends[0]} : null);
+  body.innerHTML = `
+    <div class="panel">
+      ${CACHE.showGroupForm ? `
+        <div class="panel" style="background:var(--bg-panel-2);margin-bottom:14px">
+          <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:6px;font-weight:700;">Group name</label>
+          <input type="text" id="groupNameInput" placeholder="e.g. Weekend Squad" style="width:100%;padding:10px 12px;border-radius:10px;background:var(--bg-void);border:1px solid var(--border-glow);color:var(--text-main);margin-bottom:12px;">
+          <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:6px;font-weight:700;">Include friends</label>
+          <div id="groupMemberPicks" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            ${friends.length===0?'<div class="hint">Add friends first, then come back to create a group.</div>':friends.map(f=>`<label style="display:flex;align-items:center;gap:6px;background:var(--bg-void);padding:6px 10px;border-radius:8px;font-size:13px;"><input type="checkbox" class="groupMemberCk" value="${f}" checked> ${f}</label>`).join('')}
+          </div>
+          <div class="stance-row">
+            <button class="btn primary small" id="createGroupBtn">Create Group</button>
+            <button class="btn small" id="cancelGroupBtn">Cancel</button>
+          </div>
+        </div>
+      ` : ''}
+      <div class="chat-wrap">
+        <div class="chat-list">
+          <button class="btn small" style="width:100%;margin-bottom:8px" id="newGroupBtn">+ New Group</button>
+          ${friends.map(f=>`<div class="chat-item ${CACHE.activeChat&&CACHE.activeChat.type==='dm'&&CACHE.activeChat.id===f?'active':''}" data-type="dm" data-id="${f}">🙂 ${f}</div>`).join('')}
+          ${groups.map(g=>`<div class="chat-item ${CACHE.activeChat&&CACHE.activeChat.type==='group'&&CACHE.activeChat.id===g.id?'active':''}" data-type="group" data-id="${g.id}" data-label="${g.name}">👥 ${g.name}</div>`).join('')}
+          ${(friends.length===0&&groups.length===0)?'<div class="empty">Add a friend first.</div>':''}
+        </div>
+        <div class="chat-main" id="chatMain"></div>
+      </div>
+    </div>
+  `;
+  body.querySelectorAll('.chat-item').forEach(el=>{
+    el.onclick = ()=>{
+      CACHE.activeChat = {type:el.dataset.type, id:el.dataset.id, label:el.dataset.label||el.dataset.id};
+      renderChat(body);
+    };
+  });
+  document.getElementById('newGroupBtn').onclick = ()=>{ CACHE.showGroupForm = true; renderChat(body); };
+  const cancelBtn = document.getElementById('cancelGroupBtn');
+  if(cancelBtn) cancelBtn.onclick = ()=>{ CACHE.showGroupForm = false; renderChat(body); };
+  const createBtn = document.getElementById('createGroupBtn');
+  if(createBtn) createBtn.onclick = async ()=>{
+    const name = sanitize(document.getElementById('groupNameInput').value);
+    if(!name){ document.getElementById('groupNameInput').style.borderColor = 'var(--accent-magenta)'; return; }
+    const checked = Array.from(body.querySelectorAll('.groupMemberCk:checked')).map(el=>el.value);
+    const memberList = [...new Set([...checked, ME.username])];
+    const id = 'g_'+Date.now()+'_'+Math.floor(Math.random()*1000);
+    await sSet('group_meta:'+id, {id, name, members: memberList, createdAt:Date.now()}, true);
+    const gs = await sGet('my_groups', false) || [];
+    gs.push({id, name});
+    await sSet('my_groups', gs, false);
+    CACHE.activeChat = {type:'group', id, label:name};
+    CACHE.showGroupForm = false;
+    renderChat(body);
+  };
+  renderChatMain();
+}
+async function renderChatMain(){
+  const el = document.getElementById('chatMain');
+  if(!el) return;
+  if(!CACHE.activeChat){ el.innerHTML = '<div class="empty">Select a friend or group to chat.</div>'; return; }
+  const chatId = CACHE.activeChat.type==='dm' ? [ME.username, CACHE.activeChat.id].sort().join('__') : CACHE.activeChat.id;
+  const msgs = await sGet('chat_msgs:'+chatId, true) || [];
+  el.innerHTML = `
+    <div class="chat-msgs" id="chatMsgs">
+      ${msgs.length===0? '<div class="empty">No messages yet. Say hi!</div>' : msgs.map(m=>`
+        <div class="msg ${m.from===ME.username?'me':'them'}">
+          ${m.from!==ME.username?`<div class="mfrom">${m.from}</div>`:''}
+          ${escapeHtml(m.text)}
+        </div>
+      `).join('')}
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Message ${CACHE.activeChat.label}...">
+      <button class="btn primary small" id="sendChatBtn">Send</button>
+      <button class="btn small" id="refreshChatBtn">⟳</button>
+    </div>
+  `;
+  const box = document.getElementById('chatMsgs');
+  box.scrollTop = box.scrollHeight;
+  const send = async ()=>{
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if(!text) return;
+    msgs.push({from:ME.username, text, ts:Date.now()});
+    await sSet('chat_msgs:'+chatId, msgs, true);
+    input.value='';
+    renderChatMain();
+  };
+  document.getElementById('sendChatBtn').onclick = send;
+  document.getElementById('chatInput').onkeydown = (e)=>{ if(e.key==='Enter') send(); };
+  document.getElementById('refreshChatBtn').onclick = renderChatMain;
+}
+function escapeHtml(s){
+  const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+}
+</script>
+</body>
+</html>
